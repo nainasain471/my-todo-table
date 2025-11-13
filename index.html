@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Login + Todo Table</title>
+  <style>
+    body{font-family:Arial;background:#f3f6fb;margin:0}
+    .box{background:#fff;width:400px;margin:80px auto;padding:20px;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,0.1)}
+    input,button{display:block;width:90%;margin:8px auto;padding:8px;font-size:15px;border-radius:6px;border:1px solid #ccc}
+    button{cursor:pointer}
+    table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{border:1px solid #ddd;padding:6px;text-align:center}
+  </style>
+</head>
+<body>
+
+  <div id="loginBox" class="box">
+    <h2>Login</h2>
+    <input id="userid" type="text" placeholder="ID likho (naina sain)">
+    <input id="password" type="password" placeholder="Password likho (password)">
+    <button onclick="login()">Login</button>
+    <p id="msg" style="color:red;text-align:center;"></p>
+  </div>
+
+  <div id="todoBox" class="box" style="display:none;">
+    <h2>My Todo Table</h2>
+    <p id="welcome"></p>
+    <input id="time" type="time">
+    <input id="task" type="text" placeholder="Apna kaam likho">
+    <button onclick="addTask()">Add</button>
+    <table>
+      <thead><tr><th>Time</th><th>Work</th><th>Action</th></tr></thead>
+      <tbody id="taskList"></tbody>
+    </table>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    const CORRECT_ID = "naina sain";
+    const CORRECT_PASS = "password";
+    let tasks = [];
+
+    function login(){
+      const id = document.getElementById("userid").value.trim().toLowerCase();
+      const pass = document.getElementById("password").value.trim().toLowerCase();
+      const msg = document.getElementById("msg");
+
+      if(id === CORRECT_ID && pass === CORRECT_PASS){
+        document.getElementById("loginBox").style.display="none";
+        document.getElementById("todoBox").style.display="block";
+        document.getElementById("welcome").innerText="Welcome, "+CORRECT_ID;
+      } else {
+        msg.innerText="❌ ID ya Password galat hai (exact likho: naina sain / password)";
+      }
+    }
+
+    function addTask(){
+      const time=document.getElementById("time").value;
+      const work=document.getElementById("task").value.trim();
+      if(!time||!work){alert("Time aur Work likho!");return;}
+      tasks.push({time,work});
+      renderTasks();
+      document.getElementById("task").value="";
+      document.getElementById("time").value="";
+    }
+
+    function renderTasks(){
+      const tbody=document.getElementById("taskList");
+      tbody.innerHTML="";
+      tasks.forEach((t,i)=>{
+        tbody.innerHTML += `<tr>
+          <td>${t.time}</td>
+          <td>${t.work}</td>
+          <td>
+            <button onclick="editTask(${i})">Edit</button>
+            <button onclick="deleteTask(${i})">Delete</button>
+          </td></tr>`;
+      });
+    }
+
+    function editTask(i){
+      const t=tasks[i];
+      const newWork=prompt("Naya kaam likho:",t.work);
+      if(newWork){tasks[i].work=newWork;renderTasks();}
+    }
+
+    function deleteTask(i){
+      if(confirm("Kya delete karna hai?")){tasks.splice(i,1);renderTasks();}
+    }
+
+    function logout(){
+      document.getElementById("todoBox").style.display="none";
+      document.getElementById("loginBox").style.display="block";
+      document.getElementById("userid").value="";
+      document.getElementById("password").value="";
+      document.getElementById("msg").innerText="";
+    }
+  </script>
+
+</body>
+</html>
+
